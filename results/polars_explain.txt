@@ -1,0 +1,35 @@
+AGGREGATE[maintain_order: false]
+  [col("amount").sum()] BY [col("city"), col("order_date").dt.month().alias("month")]
+  FROM
+  simple π 3/3 ["city", "order_date", "amount"]
+     WITH_COLUMNS:
+     [col("city").fill_null(["Naməlum"])] 
+      simple π 3/3 ["order_date", "amount", "city"]
+        LEFT JOIN:
+        LEFT PLAN ON: [col("customer_id")]
+          simple π 3/3 ["order_date", "amount", ... 1 other column]
+            FILTER col("status") == "completed"
+            FROM
+              simple π 4/4 ["order_date", "amount", ... 2 other columns]
+                 WITH_COLUMNS:
+                 [col("status").str.strip_chars([null]).str.to_lowercase()] 
+                  FILTER col("order_date") <= 2026-12-31
+                  FROM
+                     WITH_COLUMNS:
+                     [col("order_date").str.strptime(["raise"])] 
+                      FILTER ((col("amount") >= 0.0) & (col("amount") <= 1000.0))
+                      FROM
+                         WITH_COLUMNS:
+                         [col("amount").cast(Float64)] 
+                          simple π 4/4 ["customer_id", "order_date", ... 2 other columns]
+                            UNIQUE[maintain_order: false, keep_strategy: Any] BY None
+                              Csv SCAN [C:/Users/user/Desktop/de-w2-M20266201181/data/orders_20266201181.csv]
+                              PROJECT */5 COLUMNS
+                              ESTIMATED ROWS: 66493
+        RIGHT PLAN ON: [col("customer_id")]
+          UNIQUE[maintain_order: false, keep_strategy: First] BY Some(["customer_id"])
+             WITH_COLUMNS:
+             [col("city").str.normalize().str.strip_chars([null]).str.to_lowercase().replace_strict([["bakı", "baku", … "lankaran"], ["Bakı", "Bakı", … "Lənkəran"]])] 
+              NDJson SCAN [C:/Users/user/Desktop/de-w2-M20266201181/data/customers_20266201181.jsonl]
+              PROJECT 2/4 COLUMNS
+        END LEFT JOIN
