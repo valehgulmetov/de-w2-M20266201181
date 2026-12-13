@@ -1,0 +1,10 @@
+# Xam data repoya yüklənmir
+data/
+*.jsonl
+orders_*.csv
+customers_*.csv
+
+# Mühit
+.venv/
+__pycache__/
+*.pyc
