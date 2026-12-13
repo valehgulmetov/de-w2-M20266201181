@@ -133,7 +133,23 @@ def o4_outlier(df, log):
     return df
 
 
-ORDER_STEPS = [o1_dedupe, o2_amount_na, o3_negative, o4_outlier]
+PERIOD_END = pd.Timestamp("2026-12-31")  # data 2026-cı ili əhatə edir (DECISIONS.md, Q5)
+
+
+def o5_date(df, log):
+    """Vaxtında olma: mətn tarixi datetime-a çevir, dövrdən kənar (2027) tarixləri at."""
+    n = len(df)
+    dt = pd.to_datetime(df["order_date"], format="%d.%m.%Y", errors="coerce")
+    assert dt.notna().all(), "parse olunmayan tarix var"
+    future = dt > PERIOD_END
+    values = df.loc[future, "order_date"].value_counts().to_dict()
+    df = df.assign(order_date=dt).loc[~future]
+    log.add("o5_gələcək_tarix_silindi", "orders", n, len(df), int(future.sum()), "vaxtında olma",
+            f"tarix 2026-dan sonradır {values}; dd.mm.yyyy formatı datetime-a çevrildi")
+    return df
+
+
+ORDER_STEPS = [o1_dedupe, o2_amount_na, o3_negative, o4_outlier, o5_date]
 
 
 def read_orders():
