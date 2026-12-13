@@ -115,7 +115,25 @@ def o3_negative(df, log):
     return df
 
 
-ORDER_STEPS = [o1_dedupe, o2_amount_na, o3_negative]
+OUTLIER_LIMIT = 1000.0  # datada 796.29 ilə 2 056 arasında boşluq var (DECISIONS.md, Q4)
+
+
+def o4_outlier(df, log):
+    """Dəqiqlik: ~500 dəfə şişirdilmiş məbləğlər. Silinmir, karantinə çıxarılır."""
+    n = len(df)
+    out = df["amount"] > OUTLIER_LIMIT
+    normal_max = df.loc[~out, "amount"].max()
+    out_min = df.loc[out, "amount"].min()
+    share = df.loc[out, "amount"].sum() / df["amount"].sum()
+    df.loc[out].to_csv(RESULTS / "outliers_quarantine.csv", index=False)
+    df = df.loc[~out]
+    log.add("o4_outlier_karantin", "orders", n, len(df), int(out.sum()), "dəqiqlik",
+            f"amount > {OUTLIER_LIMIT:.0f}: normal max {normal_max:.2f}, outlier min {out_min:.2f}; "
+            f"bu {int(out.sum())} sətir ümumi məbləğin {share:.1%}-i idi -> results/outliers_quarantine.csv")
+    return df
+
+
+ORDER_STEPS = [o1_dedupe, o2_amount_na, o3_negative, o4_outlier]
 
 
 def read_orders():
