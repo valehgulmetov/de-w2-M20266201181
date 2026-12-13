@@ -81,7 +81,7 @@ def main():
     diff = (p_pd - p_pl).abs().to_numpy().max()
     print(f"pandas və Polars pivotu: forma {p_pd.shape} / {p_pl.shape}, maksimal fərq {diff:.2e}")
     pd.testing.assert_frame_equal(p_pd, p_pl, check_dtype=False, atol=0.01)
-    print("assert_frame_equal: nəticələr eynidir ✓")
+    print("assert_frame_equal: nəticələr eynidir (OK)")
     p_pl.to_csv(RESULTS / "pivot_city_month_polars.csv")
 
     t_pd, all_pd = bench(run_pandas)
@@ -93,9 +93,13 @@ def main():
 
     plan = pivot_lazy().explain(optimized=True)
     (RESULTS / "polars_explain.txt").write_text(plan, encoding="utf-8")
-    print("\nexplain(optimized=True):")
-    print(plan)
+    print("\nexplain(optimized=True) -> results/polars_explain.txt  (göstərmək: python src/polars_lazy.py explain)")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:] == ["explain"]:
+        print("pivot_lazy().explain(optimized=True):")
+        print(pivot_lazy().explain(optimized=True))
+    else:
+        main()
