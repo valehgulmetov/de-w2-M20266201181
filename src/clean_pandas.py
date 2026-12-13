@@ -79,12 +79,43 @@ def clean_customers(log):
     return df
 
 
+# ---------------------------------------------------------------- sifarişlər
+def o1_dedupe(df, log):
+    """Unikallıq: eyni sifariş sətri iki dəfə yazılıb."""
+    n = len(df)
+    dup_full = int(df.duplicated().sum())
+    dup_id = int(df["order_id"].duplicated().sum())
+    assert dup_full == dup_id, "order_id təkrarı tam təkrar deyil"
+    df = df.drop_duplicates()
+    log.add("o1_sifariş_dublikat", "orders", n, len(df), n - len(df), "unikallıq",
+            f"{dup_full} sətir bütün sütunları ilə təkrardır (eyni order_id) -> silindi")
+    return df
+
+
+ORDER_STEPS = [o1_dedupe]
+
+
+def read_orders():
+    # keep_default_na=False: 'N/A' mətn kimi qalsın, onu özümüz sayaq
+    return pd.read_csv(ORDERS, dtype={"amount": "string", "order_date": "string", "status": "string"},
+                       keep_default_na=False)
+
+
+def clean_orders(log):
+    df = read_orders()
+    for step in ORDER_STEPS:
+        df = step(df, log)
+    return df
+
+
 def main():
     log = CleaningLog()
     customers = clean_customers(log)
+    orders = clean_orders(log)
     customers.to_parquet(DATA / "customers_clean.parquet", index=False)
+    orders.to_parquet(DATA / "orders_clean.parquet", index=False)
     log.save()
-    print(f"\nmüştərilər: {len(customers)} sətir")
+    print(f"\nmüştərilər: {len(customers)} sətir, sifarişlər: {len(orders)} sətir")
 
 
 if __name__ == "__main__":
