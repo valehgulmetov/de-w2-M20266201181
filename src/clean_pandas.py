@@ -149,7 +149,18 @@ def o5_date(df, log):
     return df
 
 
-ORDER_STEPS = [o1_dedupe, o2_amount_na, o3_negative, o4_outlier, o5_date]
+def o6_status(df, log):
+    """Ardıcıllıq: 'Completed' və 'completed' eyni statusdur."""
+    n = len(df)
+    new = df["status"].str.strip().str.lower()
+    changed = int((new != df["status"]).sum())
+    df = df.assign(status=new.astype("category"))
+    log.add("o6_status_kiçik_hərf", "orders", n, len(df), changed, "ardıcıllıq",
+            f"'Completed' -> 'completed'; nəticədə {sorted(df['status'].unique().tolist())}")
+    return df
+
+
+ORDER_STEPS = [o1_dedupe, o2_amount_na, o3_negative, o4_outlier, o5_date, o6_status]
 
 
 def read_orders():
